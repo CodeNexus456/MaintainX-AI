@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Monitoring | MaintainX AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-gears"></i>
+            <span>MaintainX AI</span>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machines.html" class="nav-link">
+                <i class="fa-solid fa-industry"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="monitoring.html" class="nav-link active">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a href="predictions.html" class="nav-link">
+                <i class="fa-solid fa-brain"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="alerts.html" class="nav-link">
+                <i class="fa-solid fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+
+            <a href="maintenance.html" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Predictive Maintenance System</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Sensor Monitoring</h2>
+                <p>Monitor industrial machine sensor readings.</p>
+            </div>
+
+            <div class="user-profile">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Admin</span>
+            </div>
+
+        </header>
+
+        <section class="monitoring-page">
+
+            <!-- Heading -->
+            <div class="monitoring-heading">
+
+                <div>
+                    <h2>Machine Health Monitoring</h2>
+                    <p>Real-time style monitoring using simulated sensor data.</p>
+                </div>
+
+                <div class="monitoring-controls">
+
+                    <select id="machineSelect">
+                        <option value="">Select Machine</option>
+                    </select>
+
+                    <button class="primary-btn" id="refreshBtn">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Connection Status -->
+            <div class="sensor-status-bar">
+
+                <div>
+                    <span class="online-dot"></span>
+                    <strong>Simulation Active</strong>
+                </div>
+
+                <p>Last Updated: <span id="lastUpdated">--</span></p>
+
+            </div>
+
+            <!-- Sensor Cards -->
+            <div class="sensor-grid">
+
+                <div class="sensor-card">
+                    <div class="sensor-card-top">
+                        <span>Air Temperature</span>
+                        <i class="fa-solid fa-temperature-half"></i>
+                    </div>
+
+                    <h2 id="airTemp">--</h2>
+                    <p>°C</p>
+                    <span id="airStatus" class="sensor-badge">Waiting</span>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-card-top">
+                        <span>Process Temperature</span>
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+
+                    <h2 id="processTemp">--</h2>
+                    <p>°C</p>
+                    <span id="processStatus" class="sensor-badge">Waiting</span>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-card-top">
+                        <span>Rotational Speed</span>
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+
+                    <h2 id="rpm">--</h2>
+                    <p>RPM</p>
+                    <span id="rpmStatus" class="sensor-badge">Waiting</span>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-card-top">
+                        <span>Torque</span>
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+
+                    <h2 id="torque">--</h2>
+                    <p>Nm</p>
+                    <span id="torqueStatus" class="sensor-badge">Waiting</span>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-card-top">
+                        <span>Tool Wear</span>
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+
+                    <h2 id="toolWear">--</h2>
+                    <p>Minutes</p>
+                    <span id="toolStatus" class="sensor-badge">Waiting</span>
+                </div>
+
+            </div>
+
+            <!-- Charts -->
+            <div class="monitoring-charts">
+
+                <div class="monitoring-chart-card">
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Temperature Monitoring</h3>
+                            <p>Air and process temperature</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="monitoring-chart-card">
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Machine Performance</h3>
+                            <p>RPM and torque readings</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Sensor History -->
+            <div class="sensor-history-card">
+
+                <div class="chart-heading">
+                    <div>
+                        <h3>Recent Sensor Readings</h3>
+                        <p>Latest simulated sensor records</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="machine-table">
+
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Machine</th>
+                                <th>Air Temp.</th>
+                                <th>Process Temp.</th>
+                                <th>RPM</th>
+                                <th>Torque</th>
+                                <th>Tool Wear</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="sensorHistoryBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="noSensorData" class="empty-message" hidden>
+                    No sensor readings available.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+<script src="js/protect.js"></script>
+<script src="js/monitoring.js"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance | MaintainX AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-gears"></i>
+            <span>MaintainX AI</span>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machines.html" class="nav-link">
+                <i class="fa-solid fa-industry"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a href="predictions.html" class="nav-link">
+                <i class="fa-solid fa-brain"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="alerts.html" class="nav-link">
+                <i class="fa-solid fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+
+            <a href="maintenance.html" class="nav-link active">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Predictive Maintenance System</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Maintenance Management</h2>
+                <p>Manage machine servicing and repair activities.</p>
+            </div>
+
+            <div class="user-profile">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Admin</span>
+            </div>
+
+        </header>
+
+        <section class="maintenance-page">
+
+            <!-- Heading -->
+            <div class="maintenance-heading">
+
+                <div>
+                    <h2>Maintenance Records</h2>
+                    <p>Track maintenance activities and machine repairs.</p>
+                </div>
+
+                <button class="primary-btn" id="addMaintenanceBtn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Maintenance
+                </button>
+
+            </div>
+
+            <!-- Statistics -->
+            <div class="maintenance-stats">
+
+                <div class="maintenance-stat-card">
+                    <p>Total Records</p>
+                    <h2 id="totalMaintenance">0</h2>
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+
+                <div class="maintenance-stat-card">
+                    <p>Pending</p>
+                    <h2 id="pendingMaintenance">0</h2>
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div class="maintenance-stat-card">
+                    <p>In Progress</p>
+                    <h2 id="progressMaintenance">0</h2>
+                    <i class="fa-solid fa-spinner"></i>
+                </div>
+
+                <div class="maintenance-stat-card">
+                    <p>Completed</p>
+                    <h2 id="completedMaintenance">0</h2>
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="maintenance-toolbar">
+
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-search"></i>
+
+                    <input
+                        type="text"
+                        id="searchMaintenance"
+                        placeholder="Search machine or technician..."
+                    >
+                </div>
+
+                <select id="maintenanceStatusFilter">
+                    <option value="All">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+            </div>
+
+            <!-- Table -->
+            <div class="maintenance-table-card">
+
+                <div class="maintenance-table-heading">
+                    <h3>Maintenance History</h3>
+                    <span id="maintenanceCount">0 records</span>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="maintenance-table">
+
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Machine</th>
+                                <th>Problem</th>
+                                <th>Technician</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="maintenanceTableBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="emptyMaintenanceMessage" class="empty-message" hidden>
+                    No maintenance records found.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Add/Edit Maintenance Modal -->
+<div class="maintenance-modal" id="maintenanceModal">
+
+    <div class="maintenance-modal-content">
+
+        <div class="modal-heading">
+
+            <div>
+                <h2 id="maintenanceFormTitle">Add Maintenance</h2>
+                <p>Enter maintenance information below.</p>
+            </div>
+
+            <button type="button" id="closeMaintenanceModal" class="close-btn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="maintenanceForm">
+
+            <input type="hidden" id="editMaintenanceId">
+
+            <div class="form-group">
+                <label for="maintenanceMachine">Select Machine</label>
+
+                <select id="maintenanceMachine" required>
+                    <option value="">Choose machine</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="maintenanceProblem">Problem Description</label>
+
+                <textarea
+                    id="maintenanceProblem"
+                    rows="3"
+                    placeholder="Describe the machine problem..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="actionTaken">Action Taken</label>
+
+                <textarea
+                    id="actionTaken"
+                    rows="3"
+                    placeholder="Describe maintenance work..."
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="technicianName">Technician Name</label>
+
+                <input
+                    type="text"
+                    id="technicianName"
+                    placeholder="Enter technician name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="maintenanceDate">Maintenance Date</label>
+
+                <input
+                    type="date"
+                    id="maintenanceDate"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="maintenanceStatus">Maintenance Status</label>
+
+                <select id="maintenanceStatus" required>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelMaintenanceBtn"
+                    class="secondary-btn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    Save Record
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+<script src="js/protect.js"></script>
+<script src="js/maintenance.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts | MaintainX AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-gears"></i>
+            <span>MaintainX AI</span>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machines.html" class="nav-link">
+                <i class="fa-solid fa-industry"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a href="predictions.html" class="nav-link">
+                <i class="fa-solid fa-brain"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="alerts.html" class="nav-link active">
+                <i class="fa-solid fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+
+            <a href="maintenance.html" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Predictive Maintenance System</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Alerts Management</h2>
+                <p>Monitor and manage machine warnings.</p>
+            </div>
+
+            <div class="user-profile">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Admin</span>
+            </div>
+        </header>
+
+        <section class="alerts-page">
+
+            <!-- Heading -->
+            <div class="alerts-heading">
+                <div>
+                    <h2>Machine Alerts</h2>
+                    <p>Track machine problems and their resolution status.</p>
+                </div>
+
+                <button class="primary-btn" id="addAlertBtn">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Alert
+                </button>
+            </div>
+
+            <!-- Statistics -->
+            <div class="alert-stats">
+
+                <div class="alert-stat-card">
+                    <p>Total Alerts</p>
+                    <h2 id="totalAlerts">0</h2>
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+
+                <div class="alert-stat-card">
+                    <p>Open</p>
+                    <h2 id="openAlerts">0</h2>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+
+                <div class="alert-stat-card">
+                    <p>Acknowledged</p>
+                    <h2 id="ackAlerts">0</h2>
+                    <i class="fa-solid fa-eye"></i>
+                </div>
+
+                <div class="alert-stat-card">
+                    <p>Resolved</p>
+                    <h2 id="resolvedAlerts">0</h2>
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+            </div>
+
+            <!-- Alert Filters -->
+            <div class="alert-toolbar">
+
+                <div class="alert-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input
+                        type="text"
+                        id="searchAlert"
+                        placeholder="Search alerts or machines..."
+                    >
+                </div>
+
+                <select id="severityFilter">
+                    <option value="All">All Severity</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <select id="alertStatusFilter">
+                    <option value="All">All Status</option>
+                    <option value="Open">Open</option>
+                    <option value="Acknowledged">Acknowledged</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+
+            </div>
+
+            <!-- Alert Table -->
+            <div class="alert-table-card">
+
+                <div class="alert-table-heading">
+                    <h3>All Alerts</h3>
+                    <span id="alertCount">0 alerts</span>
+                </div>
+
+                <div class="table-responsive">
+
+
+<div class="alert-toolbar">
+    <div>
+        <h3>Alert Notifications</h3>
+        <p>Manage your machine alerts and notifications.</p>
+    </div>
+
+    <button
+        type="button"
+        class="mark-all-read-btn"
+        id="markAllReadBtn"
+        onclick="markAllAlertsAsRead()">
+
+        <i class="fa-solid fa-check-double"></i>
+        Mark All as Read
+    </button>
+</div>
+
+
+                    <table class="alert-table">
+
+                        <thead>
+                            <tr>
+                                <th>Alert ID</th>
+                                <th>Machine</th>
+                                <th>Message</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Date & Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="alertTableBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="emptyAlertMessage" class="empty-message" hidden>
+                    No alerts found.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Create Alert Modal -->
+<div class="alert-modal" id="alertModal">
+
+    <div class="alert-modal-content">
+
+        <div class="modal-heading">
+            <div>
+                <h2>Create New Alert</h2>
+                <p>Enter machine alert information.</p>
+            </div>
+
+            <button id="closeAlertModal" class="close-btn" type="button">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="alertForm">
+
+            <div class="form-group">
+                <label for="alertMachine">Select Machine</label>
+                <select id="alertMachine" required>
+                    <option value="">Choose machine</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="alertMessage">Alert Message</label>
+                <input
+                    type="text"
+                    id="alertMessage"
+                    placeholder="Enter alert description"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="alertSeverity">Severity</label>
+                <select id="alertSeverity" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelAlertBtn" class="secondary-btn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    Create Alert
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+<script src="js/protect.js"></script>
+<script src="js/alerts.js"></script>
+</body>
+</html>

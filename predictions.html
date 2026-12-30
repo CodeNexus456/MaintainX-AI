@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Predictions | MaintainX AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-gears"></i>
+            <span>MaintainX AI</span>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machines.html" class="nav-link">
+                <i class="fa-solid fa-industry"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a href="predictions.html" class="nav-link active">
+                <i class="fa-solid fa-brain"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="alerts.html" class="nav-link">
+                <i class="fa-solid fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+
+            <a href="maintenance.html" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Predictive Maintenance System</p>
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>AI Predictions</h2>
+                <p>Estimate machine failure risk using sensor readings.</p>
+            </div>
+
+            <div class="user-profile">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Admin</span>
+            </div>
+        </header>
+
+        <section class="prediction-page">
+
+            <!-- Page Heading -->
+            <div class="prediction-heading">
+                <div>
+                    <h2>Predictive Analysis</h2>
+                    <p>Analyze machine health and estimate failure risk.</p>
+                </div>
+                <span class="demo-label">
+                    <i class="fa-solid fa-flask"></i> Prototype Model
+                </span>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="prediction-stats">
+
+                <div class="prediction-stat-card">
+                    <p>Total Predictions</p>
+                    <h2 id="totalPredictions">0</h2>
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+
+                <div class="prediction-stat-card">
+                    <p>Healthy</p>
+                    <h2 id="healthyPredictions">0</h2>
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div class="prediction-stat-card">
+                    <p>At Risk</p>
+                    <h2 id="riskPredictions">0</h2>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+
+                <div class="prediction-stat-card">
+                    <p>Critical</p>
+                    <h2 id="criticalPredictions">0</h2>
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+
+            </div>
+
+            <!-- Prediction Form -->
+            <div class="prediction-layout">
+
+                <div class="prediction-form-card">
+
+                    <div class="prediction-card-heading">
+                        <h3><i class="fa-solid fa-microchip"></i> Sensor Input</h3>
+                        <p>Enter the current machine sensor readings.</p>
+                    </div>
+
+                    <form id="predictionForm">
+
+                        <div class="form-group">
+                            <label for="predictionMachine">Select Machine</label>
+                            <select id="predictionMachine" required>
+                                <option value="">Choose a machine</option>
+                            </select>
+                        </div>
+
+                        <div class="sensor-input-grid">
+
+                            <div class="form-group">
+                                <label for="airTemperature">
+                                    Air Temperature (°C)
+                                </label>
+                                <input type="number" id="airTemperature"
+                                    min="0" max="200" step="0.1"
+                                    placeholder="e.g. 25" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="processTemperature">
+                                    Process Temperature (°C)
+                                </label>
+                                <input type="number" id="processTemperature"
+                                    min="0" max="250" step="0.1"
+                                    placeholder="e.g. 35" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rpm">Rotational Speed (RPM)</label>
+                                <input type="number" id="rpm"
+                                    min="0" max="10000" step="1"
+                                    placeholder="e.g. 1500" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="torque">Torque (Nm)</label>
+                                <input type="number" id="torque"
+                                    min="0" max="500" step="0.1"
+                                    placeholder="e.g. 40" required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="toolWear">Tool Wear (minutes)</label>
+                                <input type="number" id="toolWear"
+                                    min="0" max="5000" step="1"
+                                    placeholder="e.g. 100" required>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="primary-btn predict-btn">
+                            <i class="fa-solid fa-brain"></i>
+                            Analyze Machine
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- Result -->
+                <div class="prediction-result-card">
+
+                    <div class="prediction-card-heading">
+                        <h3>Prediction Result</h3>
+                        <p>Estimated machine failure risk.</p>
+                    </div>
+
+                    <div id="resultPlaceholder" class="result-placeholder">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <h3>No Prediction Yet</h3>
+                        <p>Enter sensor readings and click Analyze Machine.</p>
+                    </div>
+
+                    <div id="predictionResult" hidden>
+
+                        <p class="result-machine-name" id="resultMachineName">
+                            Machine
+                        </p>
+
+                        <div class="risk-score-circle" id="riskScoreCircle">
+                            <span id="riskScore">0%</span>
+                            <small>Risk Score</small>
+                        </div>
+
+                        <div class="result-risk-info">
+                            <span id="riskLevel" class="risk-level-badge">
+                                Healthy
+                            </span>
+
+                            <p id="riskDescription"></p>
+                        </div>
+
+                        <div class="result-details">
+                            <div>
+                                <span>Air Temperature</span>
+                                <strong id="resultAir">-</strong>
+                            </div>
+                            <div>
+                                <span>Process Temperature</span>
+                                <strong id="resultProcess">-</strong>
+                            </div>
+                            <div>
+                                <span>Rotational Speed</span>
+                                <strong id="resultRpm">-</strong>
+                            </div>
+                            <div>
+                                <span>Torque</span>
+                                <strong id="resultTorque">-</strong>
+                            </div>
+                            <div>
+                                <span>Tool Wear</span>
+                                <strong id="resultWear">-</strong>
+                            </div>
+                        </div>
+
+                        <p class="result-disclaimer">
+                            Prototype estimate only. Not a validated
+                            industrial failure probability.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Prediction History -->
+            <div class="prediction-history-card">
+
+                <div class="history-heading">
+                    <div>
+                        <h3>Prediction History</h3>
+                        <p>Previously generated predictions.</p>
+                    </div>
+
+                    <button id="clearHistoryBtn" class="secondary-btn">
+                        <i class="fa-solid fa-trash"></i> Clear History
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="prediction-table">
+                        <thead>
+                            <tr>
+                                <th>Machine</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                                <th>Date & Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="predictionHistoryBody"></tbody>
+                    </table>
+                </div>
+
+                <p id="historyEmptyMessage" class="empty-message" hidden>
+                    No prediction history available.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+<script src="js/protect.js"></script>
+<script src="js/predictions.js"></script>
+</body>
+</html>
