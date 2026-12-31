@@ -81,14 +81,16 @@ async function loadMachines() {
             return;
         }
 
+        machineSelect.add(new Option("All Machines", "all"));
+
         machines.forEach(machine => {
             machineSelect.add(
                 new Option(`${machine.name} (${machine.id})`, machine.id)
             );
         });
 
-        selectedMachineId = String(machines[0].id);
-        machineSelect.value = selectedMachineId;
+        selectedMachineId = "all";
+        machineSelect.value = "all";
 
     } catch (error) {
         console.error("Load machines error:", error);
@@ -307,9 +309,11 @@ async function loadSensorHistory() {
     if (!selectedMachineId) return;
 
     try {
-        const data = await apiRequest(
-            `/sensors?machine_id=${encodeURIComponent(selectedMachineId)}`
-        );
+        const endpoint = selectedMachineId === "all"
+            ? "/sensors"
+            : `/sensors?machine_id=${encodeURIComponent(selectedMachineId)}`;
+
+        const data = await apiRequest(endpoint);
 
         sensorHistory = (data.readings || []).map(formatReading);
 
@@ -344,9 +348,11 @@ function displaySensorHistory() {
 
     tableBody.innerHTML = "";
 
-    const filteredHistory = sensorHistory.filter(
-        reading => String(reading.machineId) === String(selectedMachineId)
-    );
+    const filteredHistory = selectedMachineId === "all"
+        ? sensorHistory
+        : sensorHistory.filter(
+            reading => String(reading.machineId) === String(selectedMachineId)
+        );
 
     emptyMessage.hidden = filteredHistory.length !== 0;
 
@@ -377,11 +383,11 @@ function displaySensorHistory() {
 // SAVE READING TO DATABASE
 // ======================================
 
-async function saveSensorReading(data) {
+async function saveSensorReading(data, machineId) {
     const result = await apiRequest("/sensors", {
         method: "POST",
         body: JSON.stringify({
-            machine_id: Number(selectedMachineId),
+            machine_id: Number(machineId),
             ...data
         })
     });
@@ -400,29 +406,48 @@ async function generateReading() {
     refreshBtn.disabled = true;
 
     try {
-        const sensorData = generateSensorData();
+        const machinesToMonitor = selectedMachineId === "all"
+            ? machines
+            : machines.filter(
+                machine => String(machine.id) === String(selectedMachineId)
+            );
 
-        const savedReading = await saveSensorReading(sensorData);
+        for (const machine of machinesToMonitor) {
+            const sensorData = generateSensorData();
 
-        // Avoid showing a reading for a machine
-        // that the user switched away from during the request.
-        if (String(savedReading.machineId) !== String(selectedMachineId)) {
-            return;
+            const savedReading = await saveSensorReading(
+                sensorData,
+                machine.id
+            );
+
+            sensorHistory.unshift(savedReading);
         }
 
-        sensorHistory.unshift(savedReading);
         sensorHistory = sensorHistory.slice(0, 100);
 
-        displaySensorData(savedReading);
-        updateCharts(savedReading);
+        const latestReading = sensorHistory[0];
+
+        if (latestReading) {
+            displaySensorData(latestReading);
+        }
+
         displaySensorHistory();
 
-        console.log("Sensor reading saved:", savedReading);
+        resetCharts();
+
+        sensorHistory
+            .slice(0, 15)
+            .reverse()
+            .forEach(reading => updateCharts(reading));
+
+        console.log("Sensor readings saved for all selected machines");
 
     } catch (error) {
         console.error("Generate sensor reading error:", error);
+
         document.getElementById("lastUpdated").textContent =
             "Unable to save reading";
+
     } finally {
         isGenerating = false;
         refreshBtn.disabled = false;
