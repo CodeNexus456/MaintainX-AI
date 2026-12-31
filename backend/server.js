@@ -13,6 +13,8 @@ const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
 const machineRoutes = require("./routes/machineRoutes");
 const alertRoutes = require("./routes/alertRoutes");
+const predictionRoutes = require("./routes/predictionRoutes");
+const sensorRoutes = require("./routes/sensorRoutes");
 
 const app = express();
 
@@ -37,6 +39,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/machines", machineRoutes);
 // Alert Routes
 app.use("/api/alerts", alertRoutes);
+// ML Prediction Routes
+app.use("/api/predictions", predictionRoutes);
+// Sensor Monitoring Routes
+app.use("/api/sensors", sensorRoutes);
 
 // Home Route
 app.get("/", (req, res) => {

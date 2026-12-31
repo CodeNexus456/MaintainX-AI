@@ -332,62 +332,157 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
-    // Weekly Risk Chart (Demo Data)
-    function createRiskChart() {
+     // Interactive AI Prediction Risk Chart
+function createRiskChart(predictions = []) {
 
-        const canvas = document.getElementById("riskChart");
+    const canvas = document.getElementById("riskChart");
 
-        if (!canvas || typeof Chart === "undefined") return;
+    if (!canvas || typeof Chart === "undefined") return;
 
-        if (riskChartInstance) {
-            riskChartInstance.destroy();
+    const today = new Date();
+    const labels = [];
+    const dailyScores = [];
+    const dailyRecords = [];
+
+    // Last 7 days
+    for (let i = 6; i >= 0; i--) {
+
+        const date = new Date(today);
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - i);
+
+        labels.push(
+            date.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short"
+            })
+        );
+
+        const records = predictions.filter(prediction => {
+
+            const predictionDate = new Date(prediction.created_at);
+
+            return (
+                !isNaN(predictionDate.getTime()) &&
+                predictionDate.getFullYear() === date.getFullYear() &&
+                predictionDate.getMonth() === date.getMonth() &&
+                predictionDate.getDate() === date.getDate()
+            );
+        });
+
+        dailyRecords.push(records);
+
+        if (records.length > 0) {
+
+            const average = records.reduce(
+                (total, prediction) =>
+                    total + Number(prediction.failure_score || 0),
+                0
+            ) / records.length;
+
+            dailyScores.push(Number(average.toFixed(2)));
+
+        } else {
+
+            dailyScores.push(null);
         }
+    }
 
-        riskChartInstance = new Chart(canvas, {
+    if (riskChartInstance) {
+        riskChartInstance.destroy();
+    }
 
-            type: "line",
+    riskChartInstance = new Chart(canvas, {
 
-            data: {
-                labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        type: "line",
 
-                datasets: [{
-                    label: "Model-estimated risk",
+        data: {
+            labels: labels,
 
-                    data: [12, 18, 15, 28, 22, 35, 30],
+            datasets: [{
+                label: "Average AI Failure Score",
+                data: dailyScores,
 
-                    borderColor: "#2563eb",
-                    backgroundColor: "rgba(37, 99, 235, 0.10)",
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.10)",
 
-                    fill: true,
-                    tension: 0.4,
-                    pointRadius: 4
-                }]
+                fill: true,
+                tension: 0.4,
+                pointRadius: 6,
+                pointHoverRadius: 9,
+                spanGaps: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: "nearest",
+                intersect: true
             },
 
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
+            plugins: {
 
-                plugins: {
-                    legend: {
-                        display: false
-                    }
+                legend: {
+                    display: false
                 },
 
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
+                tooltip: {
 
-                        ticks: {
-                            callback: value => value + "%"
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return `Daily Average: ${context.parsed.y}%`;
+                        },
+
+                        afterBody: function(context) {
+
+                            const index = context[0].dataIndex;
+                            const records = dailyRecords[index];
+
+                            if (!records || records.length === 0) {
+                                return ["No predictions"];
+                            }
+
+                            const details = [
+                                `Total Predictions: ${records.length}`,
+                                "Individual Predictions:"
+                            ];
+
+                            records.forEach((prediction, i) => {
+
+                                details.push(
+                                    `${i + 1}. ${prediction.machine_name || "Machine"}`
+                                );
+
+                                details.push(
+                                    `   Score: ${Number(prediction.failure_score).toFixed(2)}% | Risk: ${prediction.risk_level}`
+                                );
+                            });
+
+                            return details;
                         }
                     }
                 }
-            }
-        });
-    }
+            },
 
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+
+                    ticks: {
+                        callback: value => value + "%"
+                    }
+                }
+            }
+        }
+    });
+}
 
     // Recent Machines
     function displayRecentMachines(machines) {
@@ -650,23 +745,31 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         try {
 
-            const [machineResult, alertResult] = await Promise.all([
+            const [machineResult, alertResult, predictionResult] = await Promise.all([
 
-                dashboardRequest("/machines"),
+    dashboardRequest("/machines"),
 
-                dashboardRequest("/alerts")
+    dashboardRequest("/alerts"),
 
-            ]);
+    dashboardRequest("/predictions/history").catch(error => {
+        console.error("Prediction history error:", error);
+        return { predictions: [] };
+    })
+
+]);
+
+
 
             const machines = machineResult.machines || [];
             const alerts = alertResult.alerts || [];
 
+            const predictions = predictionResult.predictions || [];
             // Update Statistics
             const stats = updateStats(machines, alerts);
 
             // Update Charts
             createHealthChart(stats);
-
+            createRiskChart(predictions);
             // Update Recent Machines
             displayRecentMachines(machines);
 
@@ -719,9 +822,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-
-    // Initialize Risk Chart
-    createRiskChart();
 
 
     // Initial Dashboard Load

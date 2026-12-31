@@ -1,50 +1,101 @@
 
 /* ======================================
    MAINTAINX AI - SENSOR MONITORING
+   Backend + PostgreSQL Integration
 ====================================== */
 
-const MACHINE_KEY = "maintainx_machines";
-const SENSOR_KEY = "maintainx_sensor_history";
+const MONITORING_API_BASE_URL = "http://127.0.0.1:5001/api";
 
 const machineSelect = document.getElementById("machineSelect");
 const refreshBtn = document.getElementById("refreshBtn");
 
-let machines = JSON.parse(localStorage.getItem(MACHINE_KEY)) || [];
-
-let sensorHistory =
-    JSON.parse(localStorage.getItem(SENSOR_KEY)) || [];
+let machines = [];
+let sensorHistory = [];
 
 let temperatureChart;
 let performanceChart;
 
-// Selected machine
 let selectedMachineId = "";
+let monitoringInterval = null;
+let isGenerating = false;
 
 // ======================================
-// LOAD MACHINES
+// API REQUEST
 // ======================================
 
-function loadMachines() {
-
-    machineSelect.innerHTML = "";
-
-    if (machines.length === 0) {
-        machineSelect.add(new Option("No machines available", ""));
-        return;
-    }
-
-    machines.forEach(machine => {
-
-        const option = new Option(
-            `${machine.name} (${machine.id})`,
-            machine.id
-        );
-
-        machineSelect.add(option);
+async function apiRequest(endpoint, options = {}) {
+    const response = await fetch(`${MONITORING_API_BASE_URL}${endpoint}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
     });
 
-    selectedMachineId = machines[0].id;
-    machineSelect.value = selectedMachineId;
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.message || "API request failed");
+    }
+
+    return data;
+}
+
+// ======================================
+// CONVERT DATABASE READING
+// ======================================
+
+function formatReading(reading) {
+    return {
+        machineId: String(reading.machine_id),
+        machineName: reading.machine_name ||
+            machines.find(m => String(m.id) === String(reading.machine_id))?.name ||
+            "Unknown Machine",
+
+        airTemperature: Number(reading.air_temperature),
+        processTemperature: Number(reading.process_temperature),
+        rpm: Number(reading.rpm),
+        torque: Number(reading.torque),
+        toolWear: Number(reading.tool_wear),
+
+        timestamp: reading.created_at
+    };
+}
+
+// ======================================
+// LOAD MACHINES FROM BACKEND
+// ======================================
+
+async function loadMachines() {
+    try {
+        const data = await apiRequest("/machines");
+
+        machines = data.machines || [];
+
+        machineSelect.innerHTML = "";
+
+        if (machines.length === 0) {
+            machineSelect.add(new Option("No machines available", ""));
+            selectedMachineId = "";
+            return;
+        }
+
+        machines.forEach(machine => {
+            machineSelect.add(
+                new Option(`${machine.name} (${machine.id})`, machine.id)
+            );
+        });
+
+        selectedMachineId = String(machines[0].id);
+        machineSelect.value = selectedMachineId;
+
+    } catch (error) {
+        console.error("Load machines error:", error);
+        machineSelect.innerHTML = "";
+        machineSelect.add(new Option("Unable to load machines", ""));
+        throw error;
+    }
 }
 
 // ======================================
@@ -52,26 +103,17 @@ function loadMachines() {
 // ======================================
 
 function randomValue(min, max, decimals = 0) {
-
     const value = Math.random() * (max - min) + min;
-
     return Number(value.toFixed(decimals));
 }
 
 function generateSensorData() {
-
     return {
-        airTemperature: randomValue(25, 45, 1),
-
-        processTemperature: randomValue(110, 160, 1),
-
-        rpm: randomValue(1200, 2200),
-
+        air_temperature: randomValue(25, 30, 2),
+        process_temperature: randomValue(35, 40, 2),
+        rpm: randomValue(1400, 2200),
         torque: randomValue(20, 65, 1),
-
-        toolWear: randomValue(0, 250),
-
-        timestamp: new Date().toISOString()
+        tool_wear: randomValue(0, 250)
     };
 }
 
@@ -80,9 +122,7 @@ function generateSensorData() {
 // ======================================
 
 function getSensorStatus(type, value) {
-
     switch (type) {
-
         case "air":
             if (value >= 40) return "Critical";
             if (value >= 35) return "Warning";
@@ -118,99 +158,31 @@ function getSensorStatus(type, value) {
 // ======================================
 
 function updateSensorCard(valueId, statusId, value, type) {
-
     const valueElement = document.getElementById(valueId);
     const statusElement = document.getElementById(statusId);
+
+    if (!valueElement || !statusElement) return;
 
     const status = getSensorStatus(type, value);
 
     valueElement.textContent = value;
-
     statusElement.textContent = status;
-
-    statusElement.className =
-        `sensor-badge ${status.toLowerCase()}`;
+    statusElement.className = `sensor-badge ${status.toLowerCase()}`;
 }
 
 // ======================================
-// DISPLAY SENSOR READINGS
+// DISPLAY SENSOR DATA
 // ======================================
 
 function displaySensorData(data) {
-
-    updateSensorCard(
-        "airTemp",
-        "airStatus",
-        data.airTemperature,
-        "air"
-    );
-
-    updateSensorCard(
-        "processTemp",
-        "processStatus",
-        data.processTemperature,
-        "process"
-    );
-
-    updateSensorCard(
-        "rpm",
-        "rpmStatus",
-        data.rpm,
-        "rpm"
-    );
-
-    updateSensorCard(
-        "torque",
-        "torqueStatus",
-        data.torque,
-        "torque"
-    );
-
-    updateSensorCard(
-        "toolWear",
-        "toolStatus",
-        data.toolWear,
-        "tool"
-    );
+    updateSensorCard("airTemp", "airStatus", data.airTemperature, "air");
+    updateSensorCard("processTemp", "processStatus", data.processTemperature, "process");
+    updateSensorCard("rpm", "rpmStatus", data.rpm, "rpm");
+    updateSensorCard("torque", "torqueStatus", data.torque, "torque");
+    updateSensorCard("toolWear", "toolStatus", data.toolWear, "tool");
 
     document.getElementById("lastUpdated").textContent =
         new Date(data.timestamp).toLocaleTimeString();
-}
-
-// ======================================
-// SAVE SENSOR HISTORY
-// ======================================
-
-function saveSensorReading(data) {
-
-    const machine = machines.find(
-        item => item.id === selectedMachineId
-    );
-
-    if (!machine) return;
-
-    sensorHistory.unshift({
-
-        machineId: machine.id,
-        machineName: machine.name,
-
-        airTemperature: data.airTemperature,
-        processTemperature: data.processTemperature,
-
-        rpm: data.rpm,
-        torque: data.torque,
-        toolWear: data.toolWear,
-
-        timestamp: data.timestamp
-    });
-
-    // Keep latest 100 readings
-    sensorHistory = sensorHistory.slice(0, 100);
-
-    localStorage.setItem(
-        SENSOR_KEY,
-        JSON.stringify(sensorHistory)
-    );
 }
 
 // ======================================
@@ -218,83 +190,85 @@ function saveSensorReading(data) {
 // ======================================
 
 function createCharts() {
-
-    const temperatureContext =
-        document.getElementById("temperatureChart");
-
-    const performanceContext =
-        document.getElementById("performanceChart");
-
-    temperatureChart = new Chart(temperatureContext, {
-
-        type: "line",
-
-        data: {
-            labels: [],
-            datasets: [
-                {
-                    label: "Air Temperature (°C)",
-                    data: [],
-                    borderColor: "#2563eb",
-                    backgroundColor: "rgba(37,99,235,0.1)",
-                    tension: 0.4
-                },
-                {
-                    label: "Process Temperature (°C)",
-                    data: [],
-                    borderColor: "#f97316",
-                    backgroundColor: "rgba(249,115,22,0.1)",
-                    tension: 0.4
-                }
-            ]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: "bottom"
+    temperatureChart = new Chart(
+        document.getElementById("temperatureChart"),
+        {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: "Air Temperature (°C)",
+                        data: [],
+                        borderColor: "#2563eb",
+                        backgroundColor: "rgba(37,99,235,0.1)",
+                        tension: 0.4
+                    },
+                    {
+                        label: "Process Temperature (°C)",
+                        data: [],
+                        borderColor: "#f97316",
+                        backgroundColor: "rgba(249,115,22,0.1)",
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "bottom" }
                 }
             }
         }
+    );
 
-    });
-
-    performanceChart = new Chart(performanceContext, {
-
-        type: "line",
-
-        data: {
-            labels: [],
-            datasets: [
-                {
-                    label: "RPM",
-                    data: [],
-                    borderColor: "#16a34a",
-                    tension: 0.4
-                },
-                {
-                    label: "Torque (Nm)",
-                    data: [],
-                    borderColor: "#9333ea",
-                    tension: 0.4
-                }
-            ]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: "bottom"
+    performanceChart = new Chart(
+        document.getElementById("performanceChart"),
+        {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: "RPM",
+                        data: [],
+                        borderColor: "#16a34a",
+                        tension: 0.4
+                    },
+                    {
+                        label: "Torque (Nm)",
+                        data: [],
+                        borderColor: "#9333ea",
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "bottom" }
                 }
             }
         }
+    );
+}
 
+// ======================================
+// RESET CHARTS
+// ======================================
+
+function resetCharts() {
+    [temperatureChart, performanceChart].forEach(chart => {
+        chart.data.labels = [];
+
+        chart.data.datasets.forEach(dataset => {
+            dataset.data = [];
+        });
+
+        chart.update();
     });
-
 }
 
 // ======================================
@@ -302,36 +276,18 @@ function createCharts() {
 // ======================================
 
 function updateCharts(data) {
-
-    const time = new Date(
-        data.timestamp
-    ).toLocaleTimeString();
+    const time = new Date(data.timestamp).toLocaleTimeString();
 
     temperatureChart.data.labels.push(time);
-
-    temperatureChart.data.datasets[0].data.push(
-        data.airTemperature
-    );
-
-    temperatureChart.data.datasets[1].data.push(
-        data.processTemperature
-    );
+    temperatureChart.data.datasets[0].data.push(data.airTemperature);
+    temperatureChart.data.datasets[1].data.push(data.processTemperature);
 
     performanceChart.data.labels.push(time);
+    performanceChart.data.datasets[0].data.push(data.rpm);
+    performanceChart.data.datasets[1].data.push(data.torque);
 
-    performanceChart.data.datasets[0].data.push(
-        data.rpm
-    );
-
-    performanceChart.data.datasets[1].data.push(
-        data.torque
-    );
-
-    // Show latest 15 readings
     [temperatureChart, performanceChart].forEach(chart => {
-
         if (chart.data.labels.length > 15) {
-
             chart.data.labels.shift();
 
             chart.data.datasets.forEach(dataset => {
@@ -344,128 +300,145 @@ function updateCharts(data) {
 }
 
 // ======================================
-// SENSOR HISTORY TABLE
+// LOAD SENSOR HISTORY FROM DATABASE
+// ======================================
+
+async function loadSensorHistory() {
+    if (!selectedMachineId) return;
+
+    try {
+        const data = await apiRequest(
+            `/sensors?machine_id=${encodeURIComponent(selectedMachineId)}`
+        );
+
+        sensorHistory = (data.readings || []).map(formatReading);
+
+        displaySensorHistory();
+
+        resetCharts();
+
+        sensorHistory
+            .slice(0, 15)
+            .reverse()
+            .forEach(reading => updateCharts(reading));
+
+        if (sensorHistory.length > 0) {
+            displaySensorData(sensorHistory[0]);
+        } else {
+            document.getElementById("lastUpdated").textContent =
+                "No sensor readings yet";
+        }
+
+    } catch (error) {
+        console.error("Load sensor history error:", error);
+    }
+}
+
+// ======================================
+// DISPLAY SENSOR HISTORY
 // ======================================
 
 function displaySensorHistory() {
-
-    const tableBody =
-        document.getElementById("sensorHistoryBody");
-
-    const emptyMessage =
-        document.getElementById("noSensorData");
+    const tableBody = document.getElementById("sensorHistoryBody");
+    const emptyMessage = document.getElementById("noSensorData");
 
     tableBody.innerHTML = "";
 
     const filteredHistory = sensorHistory.filter(
-        reading => reading.machineId === selectedMachineId
+        reading => String(reading.machineId) === String(selectedMachineId)
     );
 
     emptyMessage.hidden = filteredHistory.length !== 0;
 
     filteredHistory.slice(0, 15).forEach(reading => {
-
         const row = document.createElement("tr");
 
         const values = [
-
             new Date(reading.timestamp).toLocaleTimeString(),
-
             reading.machineName,
-
             `${reading.airTemperature} °C`,
-
             `${reading.processTemperature} °C`,
-
             reading.rpm,
-
             `${reading.torque} Nm`,
-
             `${reading.toolWear} min`
-
         ];
 
         values.forEach(value => {
-
             const cell = document.createElement("td");
-
             cell.textContent = value;
-
             row.appendChild(cell);
-
         });
 
         tableBody.appendChild(row);
-
     });
+}
+
+// ======================================
+// SAVE READING TO DATABASE
+// ======================================
+
+async function saveSensorReading(data) {
+    const result = await apiRequest("/sensors", {
+        method: "POST",
+        body: JSON.stringify({
+            machine_id: Number(selectedMachineId),
+            ...data
+        })
+    });
+
+    return formatReading(result.reading);
 }
 
 // ======================================
 // GENERATE NEW READING
 // ======================================
 
-function generateReading() {
+async function generateReading() {
+    if (!selectedMachineId || isGenerating) return;
 
-    if (!selectedMachineId) return;
+    isGenerating = true;
+    refreshBtn.disabled = true;
 
-    const data = generateSensorData();
+    try {
+        const sensorData = generateSensorData();
 
-    displaySensorData(data);
+        const savedReading = await saveSensorReading(sensorData);
 
-    saveSensorReading(data);
+        // Avoid showing a reading for a machine
+        // that the user switched away from during the request.
+        if (String(savedReading.machineId) !== String(selectedMachineId)) {
+            return;
+        }
 
-    updateCharts(data);
+        sensorHistory.unshift(savedReading);
+        sensorHistory = sensorHistory.slice(0, 100);
 
-    displaySensorHistory();
+        displaySensorData(savedReading);
+        updateCharts(savedReading);
+        displaySensorHistory();
+
+        console.log("Sensor reading saved:", savedReading);
+
+    } catch (error) {
+        console.error("Generate sensor reading error:", error);
+        document.getElementById("lastUpdated").textContent =
+            "Unable to save reading";
+    } finally {
+        isGenerating = false;
+        refreshBtn.disabled = false;
+    }
 }
 
 // ======================================
 // CHANGE MACHINE
 // ======================================
 
-machineSelect.addEventListener("change", function () {
-
+machineSelect.addEventListener("change", async function () {
     selectedMachineId = this.value;
 
-    // Reset charts when machine changes
-    temperatureChart.data.labels = [];
-    performanceChart.data.labels = [];
+    resetCharts();
 
-    temperatureChart.data.datasets.forEach(
-        dataset => dataset.data = []
-    );
-
-    performanceChart.data.datasets.forEach(
-        dataset => dataset.data = []
-    );
-
-    temperatureChart.update();
-    performanceChart.update();
-
-    const existingReadings = sensorHistory
-        .filter(reading => reading.machineId === selectedMachineId)
-        .slice(0, 15)
-        .reverse();
-
-    existingReadings.forEach(reading => {
-
-        updateCharts({
-            ...reading,
-            timestamp: reading.timestamp
-        });
-
-    });
-
-    const latestReading = sensorHistory.find(
-        reading => reading.machineId === selectedMachineId
-    );
-
-    if (latestReading) {
-        displaySensorData(latestReading);
-    }
-
-    displaySensorHistory();
-
+    await loadSensorHistory();
 });
 
 // ======================================
@@ -475,37 +448,38 @@ machineSelect.addEventListener("change", function () {
 refreshBtn.addEventListener("click", generateReading);
 
 // ======================================
-// INITIALIZE
+// INITIALIZE MONITORING
 // ======================================
 
-function initializeMonitoring() {
+async function initializeMonitoring() {
+    try {
+        await loadMachines();
 
-    loadMachines();
+        createCharts();
 
-    createCharts();
+        if (!selectedMachineId) {
+            document.getElementById("lastUpdated").textContent =
+                "No machine selected";
+            return;
+        }
 
-    if (!selectedMachineId) {
+        await loadSensorHistory();
+
+        await generateReading();
+
+        if (monitoringInterval) {
+            clearInterval(monitoringInterval);
+        }
+
+        monitoringInterval = setInterval(generateReading, 5000);
+
+        console.log("Live Monitoring connected to backend");
+
+    } catch (error) {
+        console.error("Monitoring initialization error:", error);
         document.getElementById("lastUpdated").textContent =
-            "No machine selected";
-        return;
+            "Backend connection failed";
     }
-
-    const previousReading = sensorHistory.find(
-        reading => reading.machineId === selectedMachineId
-    );
-
-    if (previousReading) {
-        displaySensorData(previousReading);
-    }
-
-    displaySensorHistory();
-
-    // First reading
-    generateReading();
-
-    // New simulated reading every 5 seconds
-    setInterval(generateReading, 5000);
-
 }
 
 initializeMonitoring();
