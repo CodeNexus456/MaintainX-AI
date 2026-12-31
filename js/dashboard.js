@@ -5,7 +5,7 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    const DASHBOARD_API_BASE_URL = "http://127.0.0.1:5001/api";
+    const DASHBOARD_API_BASE_URL = window.API_BASE_URL;
 
     let healthChartInstance = null;
     let riskChartInstance = null;

@@ -5,10 +5,10 @@
 ===================================== */
 
 const PREDICTION_API_URL =
-    "http://127.0.0.1:5001/api/predictions";
+    `${window.API_BASE_URL}/predictions`;
 
 const MACHINES_API_URL =
-    "http://127.0.0.1:5001/api/machines";
+    `${window.API_BASE_URL}/machines`;
 
 const predictionForm = document.getElementById("predictionForm");
 const machineSelect = document.getElementById("predictionMachine");

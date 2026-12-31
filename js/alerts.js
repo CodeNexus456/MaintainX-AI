@@ -4,7 +4,7 @@
 // PostgreSQL API + Read/Unread System
 // ====================================
 
-const ALERTS_API_BASE_URL = "http://127.0.0.1:5001/api";
+const ALERTS_API_BASE_URL = window.API_BASE_URL;
 
 let alerts = [];
 let machines = [];

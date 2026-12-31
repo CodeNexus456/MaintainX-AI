@@ -4,7 +4,7 @@
 // PostgreSQL API Integration
 // ==================================
 
-const API_URL = "http://127.0.0.1:5001/api/machines";
+const API_URL = `${window.API_BASE_URL}/machines`;
 
 // HTML ELEMENTS
 const machineTableBody = document.getElementById("machineTableBody");

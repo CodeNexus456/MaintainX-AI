@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:5001/api/auth";
+const API_URL = `${window.API_BASE_URL}/auth`;
 
 // MESSAGE FUNCTION
 function showMessage(message, type = "success") {
@@ -17,7 +17,7 @@ function isValidEmail(email) {
 }
 
 // API REQUEST FUNCTION
-async function apiRequest(endpoint, data) {
+async function authApiRequest(endpoint, data) {
     const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: {
@@ -61,7 +61,7 @@ if (loginForm) {
 
             showMessage("Logging in...", "success");
 
-            const result = await apiRequest("/login", {
+            const result = await authApiRequest("/login", {
                 email,
                 password
             });
@@ -116,7 +116,7 @@ if (signupForm) {
 
             showMessage("Creating your account...", "success");
 
-            const result = await apiRequest("/signup", {
+            const result = await authApiRequest("/signup", {
                 name,
                 email,
                 password
