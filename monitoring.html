@@ -96,10 +96,11 @@
 
                 <div class="monitoring-controls">
 
-                <select id="machineSelect">
-    <option value="all">All Machines</option>
-</select>
-                    <button class="primary-btn" id="refreshBtn">
+                    <select id="machineSelect">
+                        <option value="all">All Machines</option>
+                    </select>
+
+                    <button class="primary-btn" id="refreshBtn" type="button">
                         <i class="fa-solid fa-rotate"></i>
                         Refresh
                     </button>
@@ -180,10 +181,92 @@
 
             </div>
 
+            <!-- AI Predictive Analysis -->
+            <div class="sensor-history-card monitoring-prediction-card">
+
+                <div class="chart-heading">
+
+                    <div>
+                        <h3>
+                            <i class="fa-solid fa-brain"></i>
+                            AI Predictive Analysis
+                        </h3>
+
+                        <p>
+                            Analyze current sensor readings and estimate machine failure risk.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn"
+                            id="analyzeMachineBtn"
+                            type="button">
+
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        Analyze Machine
+
+                    </button>
+
+                </div>
+
+                <!-- Placeholder -->
+                <div id="monitoringPredictionPlaceholder"
+                     class="empty-message">
+
+                    <i class="fa-solid fa-microchip"></i>
+
+                    <p>
+                        Select one machine, generate sensor readings and click
+                        Analyze Machine to get AI prediction.
+                    </p>
+
+                </div>
+
+                <!-- Prediction Result -->
+                <div id="monitoringPredictionResult" hidden>
+
+                    <div class="chart-heading">
+
+                        <div>
+                            <h3 id="monitoringResultMachine">
+                                Machine
+                            </h3>
+
+                            <p id="monitoringRiskDescription">
+                                Prediction result
+                            </p>
+                        </div>
+
+                        <span id="monitoringRiskLevel"
+                              class="sensor-badge">
+                            Healthy
+                        </span>
+
+                    </div>
+
+                    <div class="prediction-result-details">
+
+                        <h2 id="monitoringFailureScore">
+                            0.00%
+                        </h2>
+
+                        <p>Estimated Failure Score</p>
+
+                        <p>
+                            Model Version:
+                            <strong id="monitoringModelVersion">--</strong>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
             <!-- Charts -->
             <div class="monitoring-charts">
 
                 <div class="monitoring-chart-card">
+
                     <div class="chart-heading">
                         <div>
                             <h3>Temperature Monitoring</h3>
@@ -194,9 +277,11 @@
                     <div class="chart-container">
                         <canvas id="temperatureChart"></canvas>
                     </div>
+
                 </div>
 
                 <div class="monitoring-chart-card">
+
                     <div class="chart-heading">
                         <div>
                             <h3>Machine Performance</h3>
@@ -207,6 +292,7 @@
                     <div class="chart-container">
                         <canvas id="performanceChart"></canvas>
                     </div>
+
                 </div>
 
             </div>
@@ -244,7 +330,9 @@
 
                 </div>
 
-                <p id="noSensorData" class="empty-message" hidden>
+                <p id="noSensorData"
+                   class="empty-message"
+                   hidden>
                     No sensor readings available.
                 </p>
 
@@ -262,7 +350,6 @@
 <script src="js/api.js"></script>
 <script src="js/protect.js"></script>
 <script src="js/monitoring.js"></script>
-
 
 </body>
 </html>

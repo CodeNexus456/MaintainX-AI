@@ -9,6 +9,17 @@ const MONITORING_API_BASE_URL = window.API_BASE_URL;
 const machineSelect = document.getElementById("machineSelect");
 const refreshBtn = document.getElementById("refreshBtn");
 
+// AI Prediction Elements
+const analyzeMachineBtn = document.getElementById("analyzeMachineBtn");
+const monitoringPredictionPlaceholder = document.getElementById("monitoringPredictionPlaceholder");
+const monitoringPredictionResult = document.getElementById("monitoringPredictionResult");
+
+const monitoringResultMachine = document.getElementById("monitoringResultMachine");
+const monitoringRiskDescription = document.getElementById("monitoringRiskDescription");
+const monitoringRiskLevel = document.getElementById("monitoringRiskLevel");
+const monitoringFailureScore = document.getElementById("monitoringFailureScore");
+const monitoringModelVersion = document.getElementById("monitoringModelVersion");
+
 let machines = [];
 let sensorHistory = [];
 
@@ -395,6 +406,128 @@ async function saveSensorReading(data, machineId) {
     return formatReading(result.reading);
 }
 
+
+// ======================================
+// AI MACHINE PREDICTION
+// ======================================
+
+async function analyzeMachine() {
+
+    if (!selectedMachineId || selectedMachineId === "all") {
+        alert("Please select a specific machine first.");
+        return;
+    }
+
+    const latestReading = sensorHistory.find(
+        reading => String(reading.machineId) === String(selectedMachineId)
+    );
+
+    if (!latestReading) {
+        alert("No sensor reading available. Please refresh first.");
+        return;
+    }
+
+    analyzeMachineBtn.disabled = true;
+    analyzeMachineBtn.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+
+    monitoringPredictionPlaceholder.hidden = false;
+    monitoringPredictionPlaceholder.textContent =
+        "AI model is analyzing sensor readings...";
+
+    monitoringPredictionResult.hidden = true;
+
+    try {
+
+        const payload = {
+            machine_id: Number(selectedMachineId),
+            air_temperature: latestReading.airTemperature,
+            process_temperature: latestReading.processTemperature,
+            rpm: latestReading.rpm,
+            torque: latestReading.torque,
+            tool_wear: latestReading.toolWear
+        };
+
+        const result = await apiRequest("/predictions", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        const prediction = result.prediction;
+
+        if (!prediction) {
+            throw new Error("Prediction data not received.");
+        }
+
+        const failureScore = Number(prediction.failure_score);
+
+        if (!Number.isFinite(failureScore)) {
+            throw new Error("Invalid failure score received.");
+        }
+
+        let riskLevel;
+        let description;
+
+        if (failureScore >= 60) {
+            riskLevel = "Critical";
+            description =
+                "High failure risk detected by the prototype model. Inspect this machine.";
+        } else if (failureScore >= 30) {
+            riskLevel = "At Risk";
+            description =
+                "Elevated failure risk detected by the prototype model. Monitor this machine.";
+        } else {
+            riskLevel = "Healthy";
+            description =
+                "Low failure risk according to the prototype model.";
+        }
+
+        const machineName =
+            result.machine?.name || latestReading.machineName;
+
+        monitoringResultMachine.textContent = machineName;
+        monitoringRiskDescription.textContent = description;
+        monitoringRiskLevel.textContent = riskLevel;
+        monitoringFailureScore.textContent =
+            `${failureScore.toFixed(2)}%`;
+
+        monitoringModelVersion.textContent =
+            prediction.model_version || "1.0.0";
+
+        monitoringRiskLevel.className =
+            "sensor-badge " + riskLevel.toLowerCase().replace(" ", "-");
+
+        monitoringPredictionPlaceholder.hidden = true;
+        monitoringPredictionResult.hidden = false;
+
+        console.log("Monitoring prediction successful:", result);
+
+        // Refresh saved sensor history after prediction
+        await loadSensorHistory();
+
+    } catch (error) {
+
+        console.error("Monitoring prediction error:", error);
+
+        monitoringPredictionPlaceholder.hidden = false;
+        monitoringPredictionPlaceholder.textContent =
+            error.message || "Unable to generate prediction.";
+
+        monitoringPredictionResult.hidden = true;
+
+    } finally {
+
+        analyzeMachineBtn.disabled = false;
+        analyzeMachineBtn.innerHTML =
+            '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Machine';
+
+    }
+}
+
+// Analyze button click
+analyzeMachineBtn.addEventListener("click", analyzeMachine);
+
+
 // ======================================
 // GENERATE NEW READING
 // ======================================
@@ -458,14 +591,41 @@ async function generateReading() {
 // CHANGE MACHINE
 // ======================================
 
+// ======================================
+// RESET PREDICTION RESULT
+// ======================================
+
+function resetMonitoringPrediction() {
+
+    monitoringPredictionResult.hidden = true;
+    monitoringPredictionPlaceholder.hidden = false;
+
+    monitoringPredictionPlaceholder.textContent =
+        selectedMachineId === "all"
+            ? "Select one specific machine to analyze its health."
+            : "Generate sensor readings and click Analyze Machine.";
+
+    monitoringRiskLevel.textContent = "Healthy";
+    monitoringFailureScore.textContent = "0.00%";
+    monitoringModelVersion.textContent = "--";
+
+}
+
+// ======================================
+// CHANGE MACHINE
+// ======================================
+
 machineSelect.addEventListener("change", async function () {
+
     selectedMachineId = this.value;
+
+    resetMonitoringPrediction();
 
     resetCharts();
 
     await loadSensorHistory();
-});
 
+});
 // ======================================
 // REFRESH BUTTON
 // ======================================
