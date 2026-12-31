@@ -21,3 +21,4 @@ __pycache__/
 # Logs
 *.log
 npm-debug.log*
+ml-service/data/dataset.zip
