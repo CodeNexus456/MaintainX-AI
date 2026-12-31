@@ -85,14 +85,21 @@ def predict():
             "Tool wear [min]": values["tool_wear"]
         }], columns=FEATURES)
 
-        predicted_class = int(model.predict(input_data)[0])
-
+                # Calculate failure probability
         failure_score = float(
             model.predict_proba(input_data)[0][1]
         ) * 100
 
-        risk_level = "High" if predicted_class == 1 else "Low"
+        predicted_class = int(model.predict(input_data)[0])
 
+        # Classify machine risk
+        if failure_score >= 60:
+            risk_level = "Critical"
+        elif failure_score >= 30:
+            risk_level = "Medium"
+        else:
+            risk_level = "Low"
+            
         return jsonify({
             "success": True,
             "prediction": predicted_class,
