@@ -138,28 +138,28 @@ let generatedAlert = null;
         );
                 // AUTOMATIC ML ALERT GENERATION
 
-        const riskLevel = String(mlResult.risk_level).toLowerCase();
+        const failurePercentage = Number(mlResult.failure_score);
 
-        if (riskLevel === "high" || riskLevel === "critical") {
+        let alertSeverity = null;
 
-            // Prevent duplicate open predictive alerts
+        if (failurePercentage >= 60) {
+            alertSeverity = "critical";
+        } else if (failurePercentage >= 30) {
+            alertSeverity = "medium";
+        }
+
+        if (alertSeverity) {
             const existingAlert = await client.query(
                 `SELECT id
                  FROM alerts
                  WHERE machine_id = $1
                  AND status = 'open'
-                 AND message LIKE 'AI prediction detected high failure risk%'
+                 AND message LIKE 'AI prediction detected%'
                  LIMIT 1`,
                 [machineId]
             );
 
             if (existingAlert.rows.length === 0) {
-
-
-                const failurePercentage = Number(
-    mlResult.failure_score
-).toFixed(2);
-
                 const alertResult = await client.query(
                     `INSERT INTO alerts
                     (machine_id, message, severity, status)
@@ -167,8 +167,8 @@ let generatedAlert = null;
                     RETURNING *`,
                     [
                         machineId,
-                        `AI prediction detected high failure risk. Failure score: ${failurePercentage}%`,
-                        riskLevel
+                        `AI prediction detected ${alertSeverity} failure risk. Failure score: ${failurePercentage.toFixed(2)}%`,
+                        alertSeverity
                     ]
                 );
 
@@ -180,6 +180,7 @@ let generatedAlert = null;
                 );
             }
         }
+
         await client.query("COMMIT");
 
                 return res.status(201).json({
