@@ -1,8 +1,4 @@
 
-/* =====================================
-   MAINTAINX AI - REAL ML PREDICTION
-   Python ML + Node.js + PostgreSQL
-===================================== */
 
 const PREDICTION_API_URL =
     `${window.API_BASE_URL}/predictions`;
@@ -77,9 +73,25 @@ async function loadMachineOptions() {
     }
 }
 
-// Convert ML risk level to UI risk level
-function getDisplayRiskLevel(level) {
+// Convert failure score to UI risk level
+function getDisplayRiskLevel(level, score) {
 
+    const failureScore = Number(score);
+
+    if (Number.isFinite(failureScore)) {
+
+        if (failureScore >= 60) {
+            return "Critical";
+        }
+
+        if (failureScore >= 30) {
+            return "At Risk";
+        }
+
+        return "Healthy";
+    }
+
+    // Fallback for records without a valid score
     const normalizedLevel = String(level).toLowerCase();
 
     if (
@@ -99,6 +111,20 @@ function getDisplayRiskLevel(level) {
     return "Healthy";
 }
 
+// Risk description
+function getRiskDescription(level) {
+
+    if (level === "Critical") {
+        return "High failure risk detected by the prototype model. Inspect this machine.";
+    }
+
+    if (level === "At Risk") {
+        return "Elevated failure risk detected by the prototype model. Monitor this machine.";
+    }
+
+    return "Low failure risk according to the prototype model.";
+}
+
 // Display actual ML prediction
 function displayResult(machine, data, prediction) {
 
@@ -108,7 +134,8 @@ function displayResult(machine, data, prediction) {
     const score = Number(prediction.failure_score);
 
     const level = getDisplayRiskLevel(
-        prediction.risk_level
+        prediction.risk_level,
+        score
     );
 
     document.getElementById("resultMachineName").textContent =
@@ -134,12 +161,7 @@ function displayResult(machine, data, prediction) {
         level.toLowerCase().replace(" ", "-");
 
     document.getElementById("riskDescription").textContent =
-        prediction.message ||
-        (level === "Critical"
-            ? "ML model detected a failure pattern. Inspect this machine."
-            : level === "At Risk"
-                ? "ML model detected a moderate risk. Monitor this machine."
-                : "ML model did not detect a failure pattern.");
+        getRiskDescription(level);
 
     document.getElementById("resultAir").textContent =
         `${data.air_temperature} °C`;
@@ -228,12 +250,7 @@ predictionForm.addEventListener("submit", async function(event) {
         const machine = result.machine;
         const prediction = result.prediction;
 
-        displayResult(machine, data, {
-            ...prediction,
-            message: prediction.prediction_class === 1
-                ? "Failure pattern detected by ML model."
-                : "No failure pattern detected by ML model."
-        });
+        displayResult(machine, data, prediction);
 
         await loadPredictionHistory();
 
@@ -295,7 +312,10 @@ function displayHistory() {
 
         const row = document.createElement("tr");
 
-        const level = getDisplayRiskLevel(record.risk_level);
+        const level = getDisplayRiskLevel(
+            record.risk_level,
+            record.failure_score
+        );
 
         const machineCell = document.createElement("td");
 
@@ -345,15 +365,27 @@ function updatePredictionStats() {
     const total = predictionHistory.length;
 
     const healthy = predictionHistory.filter(
-        item => getDisplayRiskLevel(item.risk_level) === "Healthy"
+        item =>
+            getDisplayRiskLevel(
+                item.risk_level,
+                item.failure_score
+            ) === "Healthy"
     ).length;
 
     const atRisk = predictionHistory.filter(
-        item => getDisplayRiskLevel(item.risk_level) === "At Risk"
+        item =>
+            getDisplayRiskLevel(
+                item.risk_level,
+                item.failure_score
+            ) === "At Risk"
     ).length;
 
     const critical = predictionHistory.filter(
-        item => getDisplayRiskLevel(item.risk_level) === "Critical"
+        item =>
+            getDisplayRiskLevel(
+                item.risk_level,
+                item.failure_score
+            ) === "Critical"
     ).length;
 
     document.getElementById("totalPredictions").textContent =
@@ -372,7 +404,9 @@ function updatePredictionStats() {
 // Clear history is temporarily disabled.
 // Database history should not be deleted from the browser.
 if (clearHistoryBtn) {
+
     clearHistoryBtn.disabled = true;
+
     clearHistoryBtn.title =
         "Database history is protected from browser-side deletion.";
 }
