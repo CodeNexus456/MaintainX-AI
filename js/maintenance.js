@@ -5,6 +5,7 @@
 
 const MAINTENANCE_KEY = "maintainx_maintenance";
 const MACHINE_KEY = "maintainx_machines";
+let maintenanceMachines = [];
 
 // Demo records
 const defaultMaintenance = [
@@ -97,6 +98,7 @@ async function loadMaintenanceMachines() {
     try {
         const data = await apiRequest("/machines");
         const machines = data.machines || [];
+        maintenanceMachines = machines;
 
         maintenanceMachine.innerHTML =
             '<option value="">Choose machine</option>';
@@ -277,11 +279,8 @@ maintenanceForm.addEventListener("submit", function(event) {
 
     const machineId = maintenanceMachine.value;
 
-    const machines =
-        JSON.parse(localStorage.getItem(MACHINE_KEY)) || [];
-
-    const machine = machines.find(
-        item => item.id === machineId
+    const machine = maintenanceMachines.find(
+        item => String(item.id) === String(machineId)
     );
 
     if (!machine) {
