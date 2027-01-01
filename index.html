@@ -373,7 +373,11 @@
             const user = result.user;
 
             if (user) {
+                const authButtons = document.querySelector(".auth-buttons");
 
+if (authButtons) {
+    authButtons.style.display = "none";
+}
                 document.getElementById("currentUserName").textContent =
                     user.name;
 
