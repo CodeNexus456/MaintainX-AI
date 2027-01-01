@@ -81,22 +81,7 @@ let generatedAlert = null;
             }
         );
 
-        const mlResponseText = await mlResponse.text();
-
-        let mlResult;
-
-        try {
-            mlResult = JSON.parse(mlResponseText);
-        } catch (parseError) {
-            console.error("ML SERVICE RESPONSE DEBUG:", {
-                url: `${ML_SERVICE_URL}/predict`,
-                status: mlResponse.status,
-                contentType: mlResponse.headers.get("content-type"),
-                response: mlResponseText.slice(0, 500)
-            });
-
-            throw new Error("ML service returned a non-JSON response");
-        }
+        const mlResult = await mlResponse.json();
 
         if (!mlResponse.ok || !mlResult.success) {
             return res.status(502).json({
