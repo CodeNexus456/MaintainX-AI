@@ -88,26 +88,42 @@ function generateMaintenanceId() {
     return `MNT-${String(maxId + 1).padStart(3, "0")}`;
 }
 
-// Load machines
-function loadMaintenanceMachines() {
-
-    const machines =
-        JSON.parse(localStorage.getItem(MACHINE_KEY)) || [];
+// Load machines from backend API
+async function loadMaintenanceMachines() {
 
     maintenanceMachine.innerHTML =
-        '<option value="">Choose machine</option>';
+        '<option value="">Loading machines...</option>';
 
-    machines.forEach(machine => {
+    try {
+        const data = await apiRequest("/machines");
+        const machines = data.machines || [];
 
-        const option = document.createElement("option");
+        maintenanceMachine.innerHTML =
+            '<option value="">Choose machine</option>';
 
-        option.value = machine.id;
+        machines.forEach(machine => {
+            const option = document.createElement("option");
 
-        option.textContent =
-            `${machine.name} (${machine.id})`;
+            option.value = machine.id;
+            option.textContent =
+                `${machine.name} (${machine.id})`;
 
-        maintenanceMachine.appendChild(option);
-    });
+            maintenanceMachine.appendChild(option);
+        });
+
+        if (machines.length === 0) {
+            maintenanceMachine.innerHTML =
+                '<option value="">No machines available</option>';
+        }
+
+    } catch (error) {
+        console.error("Load maintenance machines error:", error);
+
+        maintenanceMachine.innerHTML =
+            '<option value="">Unable to load machines</option>';
+
+        alert(error.message);
+    }
 }
 
 // Display records
@@ -332,7 +348,7 @@ maintenanceForm.addEventListener("submit", function(event) {
 });
 
 // Edit record
-function editMaintenance(id) {
+async function editMaintenance(id) {
 
     const record = maintenanceRecords.find(
         item => item.id === id
@@ -340,7 +356,7 @@ function editMaintenance(id) {
 
     if (!record) return;
 
-    loadMaintenanceMachines();
+    await loadMaintenanceMachines();
 
     document.getElementById("editMaintenanceId").value =
         record.id;
