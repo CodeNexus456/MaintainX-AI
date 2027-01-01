@@ -408,9 +408,10 @@ function createRiskChart(predictions = []) {
 
                 fill: true,
                 tension: 0.4,
-                pointRadius: 6,
+                borderWidth: 3,
+                pointRadius: 8,
                 pointHoverRadius: 9,
-                spanGaps: false
+                spanGaps: true
             }]
         },
 
