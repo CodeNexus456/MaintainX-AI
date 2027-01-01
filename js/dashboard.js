@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const healthyMachinesEl = document.getElementById("healthyMachines");
     const riskMachinesEl = document.getElementById("riskMachines");
     const criticalAlertsEl = document.getElementById("criticalAlerts");
+    const criticalMachinesEl = document.getElementById("criticalMachines");
 
     const recentMachinesBody =
         document.getElementById("recentMachinesBody");
@@ -110,6 +111,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (healthyMachinesEl) healthyMachinesEl.textContent = healthy;
         if (riskMachinesEl) riskMachinesEl.textContent = atRisk;
         if (criticalAlertsEl) criticalAlertsEl.textContent = criticalAlerts;
+        if (criticalMachinesEl) criticalMachinesEl.textContent = critical;
 
         return {
             healthy,
@@ -678,6 +680,7 @@ function createRiskChart(predictions = []) {
         if (healthyMachinesEl) healthyMachinesEl.textContent = "...";
         if (riskMachinesEl) riskMachinesEl.textContent = "...";
         if (criticalAlertsEl) criticalAlertsEl.textContent = "...";
+        if (criticalMachinesEl) criticalMachinesEl.textContent = "...";
 
         if (recentMachinesBody) {
             recentMachinesBody.innerHTML =
@@ -702,6 +705,7 @@ function createRiskChart(predictions = []) {
         if (healthyMachinesEl) healthyMachinesEl.textContent = "—";
         if (riskMachinesEl) riskMachinesEl.textContent = "—";
         if (criticalAlertsEl) criticalAlertsEl.textContent = "—";
+        if (criticalMachinesEl) criticalMachinesEl.textContent = "—";
 
         if (recentMachinesBody) {
             recentMachinesBody.innerHTML =
