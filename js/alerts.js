@@ -594,6 +594,7 @@ document.getElementById("cancelAlertBtn")
 searchAlert.addEventListener("input", filterAlerts);
 
 severityFilter.addEventListener("change", filterAlerts);
+alertStatusFilter.addEventListener("change", filterAlerts);
 
 
 // Initial Setup
